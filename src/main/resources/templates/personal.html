@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html xmlns:th="http://thymeleaf.org">
+<head th:replace="~{fragments :: head}"></head>
+<body>
+<nav th:replace="~{fragments :: navbar}"></nav>
+<div th:replace="~{fragments :: alertas}"></div>
+
+<div class="container">
+    <h2 class="mb-3">Personal del Salón</h2>
+
+    <form method="get" action="/personal" class="row g-2 mb-4">
+        <div class="col-md-9">
+            <select name="turno" class="form-select">
+                <option value="">-- Todos los turnos --</option>
+                <option value="Matutino">Matutino (Activas)</option>
+                <option value="Vespertino">Vespertino (Activas)</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <button type="submit" class="btn btn-primary w-100">Filtrar Turno</button>
+        </div>
+    </form>
+
+    <form method="post" action="/personal/guardar" th:object="${nuevoPersonal}" class="row g-2 mb-4">
+        <input type="hidden" th:field="*{id}">
+        <div class="col-md-3"><input type="text" th:field="*{nombre}" class="form-control" placeholder="Nombre" required></div>
+        <div class="col-md-2"><input type="text" th:field="*{rol}" class="form-control" placeholder="Rol" required></div>
+        <div class="col-md-2"><input type="number" th:field="*{salario}" class="form-control" placeholder="Salario" required></div>
+        <div class="col-md-2"><input type="text" th:field="*{telefono}" class="form-control" placeholder="Teléfono" required></div>
+        <div class="col-md-2">
+            <select th:field="*{turno}" class="form-select">
+                <option value="Matutino">Matutino</option>
+                <option value="Vespertino">Vespertino</option>
+            </select>
+        </div>
+        <div class="col-md-1">
+            <button type="submit" class="btn btn-success w-100"
+                    th:text="${nuevoPersonal.id != null} ? 'OK' : '+'"></button>
+        </div>
+    </form>
+
+    <table class="table table-bordered table-striped">
+        <thead class="table-dark">
+            <tr><th>Nombre</th><th>Rol</th><th>Salario</th><th>Teléfono</th><th>Turno</th><th>Acciones</th></tr>
+        </thead>
+        <tbody>
+            <tr th:each="p : ${listaPersonal}">
+                <td th:text="${p.nombre}"></td>
+                <td th:text="${p.rol}"></td>
+                <td th:text="'$' + ${p.salario}"></td>
+                <td th:text="${p.telefono}"></td>
+                <td th:text="${p.turno}"></td>
+                <td>
+                    <a th:href="@{/personal(editId=${p.id})}" class="btn btn-sm btn-warning">Editar</a>
+                    <a th:href="@{/personal/eliminar/{id}(id=${p.id})}" class="btn btn-sm btn-danger"
+                       onclick="return confirm('¿Eliminar registro?')">Eliminar</a>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html xmlns:th="http://thymeleaf.org">
+<head th:replace="~{fragments :: head}"></head>
+<body>
+<nav th:replace="~{fragments :: navbar}"></nav>
+
+<div class="container">
+    <h2 class="mb-3">Reporte Estadístico por Categoría (Aggregation Pipeline)</h2>
+    <table class="table table-striped table-bordered w-75">
+        <thead class="table-dark">
+            <tr>
+                <th>Categoría</th>
+                <th>Total de Servicios</th>
+                <th>Precio Promedio</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="st : ${stats}">
+                <td class="fw-bold" th:text="${st.categoria}"></td>
+                <td th:text="${st.totalServicios}"></td>
+                <td th:text="'$' + ${#numbers.formatDecimal(st.precioPromedio, 1, 2)}"></td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

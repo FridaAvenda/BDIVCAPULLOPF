@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html xmlns:th="http://thymeleaf.org">
+<head th:replace="~{fragments :: head}"></head>
+<body>
+<nav th:replace="~{fragments :: navbar}"></nav>
+<div th:replace="~{fragments :: alertas}"></div>
+
+<div class="container">
+    <h2 class="mb-3">Inventario de Insumos</h2>
+
+    <form method="get" action="/" class="row g-2 mb-4 card card-body bg-light">
+        <div class="col-md-5">
+            <input type="text" name="nombre" class="form-control" placeholder="Buscar por nombre (ej. Gel)...">
+        </div>
+        <div class="col-md-4">
+            <input type="number" name="stockMax" class="form-control" placeholder="Stock menor o igual a...">
+        </div>
+        <div class="col-md-3 d-flex gap-2">
+            <button type="submit" class="btn btn-primary w-100">Filtrar</button>
+            <a href="/" class="btn btn-secondary">Limpiar</a>
+        </div>
+    </form>
+
+    <form method="post" action="/insumos/guardar" th:object="${nuevoInsumo}" class="row g-2 mb-4">
+        <input type="hidden" th:field="*{id}">
+        <div class="col-md-6">
+            <input type="text" th:field="*{nombre}" class="form-control" placeholder="Nombre del insumo" required>
+        </div>
+        <div class="col-md-3">
+            <input type="number" th:field="*{cantidad}" class="form-control" placeholder="Cantidad" required>
+        </div>
+        <div class="col-md-3">
+            <button type="submit" class="btn btn-success w-100" 
+                    th:text="${nuevoInsumo.id != null} ? 'Actualizar Insumo' : '+ Agregar Insumo'"></button>
+        </div>
+    </form>
+
+    <div class="table-responsive">
+        <table class="table table-striped table-hover align-middle">
+            <thead class="table-dark">
+                <tr>
+                    <th>Nombre</th>
+                    <th>Cantidad</th>
+                    <th>Fecha Ingreso</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="item : ${insumos}">
+                    <td th:text="${item.nombre}"></td>
+                    <td>
+                        <span th:text="${item.cantidad}" 
+                              th:classappend="${item.cantidad <= 15} ? 'badge bg-danger' : 'badge bg-primary'"></span>
+                    </td>
+                    <td th:text="${item.fechaIngreso}"></td>
+                    <td>
+                        <a th:href="@{/(editId=${item.id})}" class="btn btn-sm btn-outline-warning">Editar</a>
+                        <a th:href="@{/insumos/eliminar/{id}(id=${item.id})}" 
+                           class="btn btn-sm btn-outline-danger"
+                           onclick="return confirm('¿Eliminar insumo?')">Eliminar</a>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

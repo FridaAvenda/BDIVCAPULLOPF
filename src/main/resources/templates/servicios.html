@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html xmlns:th="http://thymeleaf.org">
+<head th:replace="~{fragments :: head}"></head>
+<body>
+<nav th:replace="~{fragments :: navbar}"></nav>
+<div th:replace="~{fragments :: alertas}"></div>
+
+<div class="container">
+    <h2 class="mb-3">Catálogo de Servicios</h2>
+
+    <form method="get" action="/servicios" class="row g-2 mb-4">
+        <div class="col-md-9">
+            <input type="text" name="categoria" class="form-control" placeholder="Filtrar disponibles por categoría (Gel, Acrílico, Pedicure...)">
+        </div>
+        <div class="col-md-3 d-flex gap-2">
+            <button type="submit" class="btn btn-primary w-100">Buscar</button>
+            <a href="/servicios" class="btn btn-secondary">Todos</a>
+        </div>
+    </form>
+
+    <form method="post" action="/servicios/guardar" th:object="${nuevoServicio}" class="card card-body mb-4">
+        <input type="hidden" th:field="*{id}">
+        <div class="row g-2">
+            <div class="col-md-3">
+                <input type="text" th:field="*{nombre}" class="form-control" placeholder="Nombre del servicio" required>
+            </div>
+            <div class="col-md-2">
+                <input type="text" th:field="*{categoria}" class="form-control" placeholder="Categoría" required>
+            </div>
+            <div class="col-md-2">
+                <input type="number" step="0.01" th:field="*{precio}" class="form-control" placeholder="Precio ($)" required>
+            </div>
+            <div class="col-md-3">
+                <input type="text" name="insumosTexto" th:value="${insumosTexto}" class="form-control" placeholder="Insumos (separados por coma)" required>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-success w-100"
+                        th:text="${nuevoServicio.id != null} ? 'Actualizar' : '+ Guardar'"></button>
+            </div>
+        </div>
+    </form>
+
+    <div class="row">
+        <div class="col-md-4 mb-3" th:each="srv : ${servicios}">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <span class="badge bg-info text-dark float-end" th:text="${srv.categoria}"></span>
+                    <h5 class="card-title" th:text="${srv.nombre}"></h5>
+                    <h6 class="text-success fw-bold" th:text="'$' + ${srv.precio}"></h6>
+                    <p class="mb-1 small text-muted">Insumos requeridos:</p>
+                    <ul class="small">
+                        <li th:each="ins : ${srv.insumos}" th:text="${ins.nombre} + ' (x' + ${ins.cantidad} + ')'"></li>
+                    </ul>
+                </div>
+                <div class="card-footer bg-white border-0">
+                    <a th:href="@{/servicios(editId=${srv.id})}" class="btn btn-sm btn-warning">Editar</a>
+                    <a th:href="@{/servicios/eliminar/{id}(id=${srv.id})}" class="btn btn-sm btn-danger"
+                       onclick="return confirm('¿Eliminar servicio?')">Eliminar</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>
